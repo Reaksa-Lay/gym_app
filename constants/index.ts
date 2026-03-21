@@ -22,6 +22,7 @@ export const COLORS = {
   textSecondary:   '#A7B4B3',
   textTertiary:    '#6C7A79',
   textDisabled:    '#4A5554',
+  textMuted:       '#4A5554',
 
   // Status
   success:         '#2ECC71',

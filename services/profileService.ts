@@ -1,44 +1,95 @@
 /**
- * ─── FOR THE BACKEND TEAM ─────────────────────────────────────────
- * This is the ONLY file to change when wiring the real API.
+ * profileService.ts
  *
- * getProfile   → GET   /api/v1/users/{userId}/profile
- * updateProfile → PATCH /api/v1/users/{userId}/profile
- * ─────────────────────────────────────────────────────────────────
+ * ─── FOR THE BACKEND TEAM ─────────────────────────────────────────────────────
+ * Endpoints:
+ *   GET  /api/users/me        → fetch profile
+ *   PUT  /api/users/me        → update profile (name, bodyweightKg)
+ * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { UserProfile, UpdateProfilePayload } from '../types/profile';
 
-const MOCK_PROFILE: UserProfile = {
-  id: 'usr_001',
+const API_BASE_URL = 'https://your-ec2-domain.com'; // TODO: replace with real URL
+
+// ─── Helper: build auth headers ──────────────────────────────────────────────
+const authHeaders = async () => {
+  const token = await AsyncStorage.getItem('jwt_token');
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+};
+
+// ─── MOCK (remove when backend is ready) ─────────────────────────────────────
+let mockState: any = {
+  id: 1,
   name: 'Alex Rivera',
   email: 'alex.rivera@example.com',
   profilePicture: null,
-  bodyweight: 78.5,
-  weightUnit: 'kg',
+  bodyweightKg: 78.5,
+  preferredUnits: 'KG',
   createdAt: '2024-01-15T08:30:00Z',
   updatedAt: new Date().toISOString(),
 };
+// ─────────────────────────────────────────────────────────────────────────────
 
-// In-memory state so updates persist during the session
-let mockState: UserProfile = { ...MOCK_PROFILE };
+export const getProfile = async (): Promise<UserProfile> => {
+  // TODO: uncomment when backend is ready
+  // const res = await fetch(`${API_BASE_URL}/api/users/me`, {
+  //   headers: await authHeaders(),
+  // });
+  // if (res.status === 401) throw new Error('UNAUTHORIZED');
+  // if (!res.ok) throw new Error('Failed to fetch profile');
+  // const data = await res.json();
+  // return mapProfileResponse(data);
 
-export const getProfile = async (userId: string): Promise<UserProfile> => {
-  // TODO: replace with → GET /api/v1/users/{userId}/profile
   await new Promise((r) => setTimeout(r, 900));
-  return mockState;
+  return mapProfileResponse(mockState);
 };
 
 export const updateProfile = async (
-  userId: string,
   payload: UpdateProfilePayload
 ): Promise<UserProfile> => {
-  // TODO: replace with → PATCH /api/v1/users/{userId}/profile
+  // TODO: uncomment when backend is ready
+  // const res = await fetch(`${API_BASE_URL}/api/users/me`, {
+  //   method: 'PUT',
+  //   headers: await authHeaders(),
+  //   body: JSON.stringify(mapProfilePayload(payload)),
+  // });
+  // if (res.status === 401) throw new Error('UNAUTHORIZED');
+  // if (res.status === 400) throw new Error('VALIDATION_ERROR');
+  // if (!res.ok) throw new Error('Failed to update profile');
+  // const data = await res.json();
+  // return mapProfileResponse(data);
+
   await new Promise((r) => setTimeout(r, 700));
-  mockState = {
-    ...mockState,
-    ...payload,
-    updatedAt: new Date().toISOString(),
-  };
-  return mockState;
+  mockState = { ...mockState, ...mapProfilePayload(payload), updatedAt: new Date().toISOString() };
+  return mapProfileResponse(mockState);
 };
+
+// ─── Mappers: backend shape ↔ frontend shape ──────────────────────────────────
+
+// Backend → Frontend
+const mapProfileResponse = (data: any): UserProfile => ({
+  id: String(data.id),
+  name: data.name,
+  email: data.email,
+  profilePicture: data.profilePicture ?? null,
+  bodyweight: data.bodyweightKg ?? null,
+  weightUnit: data.preferredUnits === 'LBS' ? 'lbs' : 'kg',
+  createdAt: data.createdAt,
+  updatedAt: data.updatedAt,
+});
+
+// Frontend → Backend
+const mapProfilePayload = (payload: UpdateProfilePayload) => ({
+  ...(payload.bodyweight !== undefined && { bodyweightKg: payload.bodyweight }),
+  ...(payload.weightUnit !== undefined && {
+    preferredUnits: payload.weightUnit.toUpperCase(),
+  }),
+  ...(payload.profilePicture !== undefined && {
+    profilePicture: payload.profilePicture,
+  }),
+});

@@ -2,66 +2,113 @@
  * preferencesService.ts
  *
  * ─── FOR THE BACKEND TEAM ─────────────────────────────────────────────────────
- * This is the ONLY file to change when wiring the real API.
+ * Endpoints:
+ *   GET  /api/users/me/preferences  → fetch preferences
+ *   PUT  /api/users/me/preferences  → update preferences
  *
- * getPreferences    → GET   /api/v1/users/{userId}/preferences
- * savePreferences   → PUT   /api/v1/users/{userId}/preferences
- *
- * Example real implementation:
- *
- *   export const getPreferences = async (userId: string): Promise<UserPreferences> => {
- *     const token = await AsyncStorage.getItem('jwt_token');
- *     const res = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/preferences`, {
- *       headers: { Authorization: `Bearer ${token}` },
- *     });
- *     if (!res.ok) throw new Error('Failed to fetch preferences');
- *     return res.json();
- *   };
- *
- *   export const savePreferences = async (
- *     userId: string,
- *     payload: UpdatePreferencesPayload
- *   ): Promise<UserPreferences> => {
- *     const token = await AsyncStorage.getItem('jwt_token');
- *     const res = await fetch(`${API_BASE_URL}/api/v1/users/${userId}/preferences`, {
- *       method: 'PUT',
- *       headers: {
- *         Authorization: `Bearer ${token}`,
- *         'Content-Type': 'application/json',
- *       },
- *       body: JSON.stringify(payload),
- *     });
- *     if (!res.ok) throw new Error('Failed to save preferences');
- *     return res.json();
- *   };
+ * Backend field names:
+ *   preferredUnits          → "KG" | "LBS"
+ *   defaultRestSeconds      → { COMPOUND: 180, CARDIO: 60, ... }
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { UserPreferences, UpdatePreferencesPayload } from '../types/profile';
 import { DEFAULT_PREFERENCES } from '../constants';
 
-// In-memory mock so changes persist during the session
-let mockPreferences: UserPreferences = { ...DEFAULT_PREFERENCES };
+const API_BASE_URL = 'https://your-ec2-domain.com'; // TODO: replace with real URL
 
-export const getPreferences = async (userId: string): Promise<UserPreferences> => {
-  // TODO: replace with → GET /api/v1/users/{userId}/preferences
+const authHeaders = async () => {
+  const token = await AsyncStorage.getItem('jwt_token');
+  return {
+    'Authorization': `Bearer ${token}`,
+    'Content-Type': 'application/json',
+  };
+};
+
+// ─── MOCK ─────────────────────────────────────────────────────────────────────
+let mockState: any = {
+  preferredUnits: 'KG',
+  darkMode: true,
+  defaultRestSeconds: {
+    COMPOUND:    180,
+    CARDIO:       60,
+    FLEXIBILITY:  30,
+    HIIT:         45,
+  },
+};
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const getPreferences = async (): Promise<UserPreferences> => {
+  // TODO: uncomment when backend is ready
+  // const res = await fetch(`${API_BASE_URL}/api/users/me/preferences`, {
+  //   headers: await authHeaders(),
+  // });
+  // if (res.status === 401) throw new Error('UNAUTHORIZED');
+  // if (!res.ok) throw new Error('Failed to fetch preferences');
+  // const data = await res.json();
+  // return mapPreferencesResponse(data);
+
   await new Promise((r) => setTimeout(r, 500));
-  return mockPreferences;
+  return mapPreferencesResponse(mockState);
 };
 
 export const savePreferences = async (
-  userId: string,
   payload: UpdatePreferencesPayload
 ): Promise<UserPreferences> => {
-  // TODO: replace with → PUT /api/v1/users/{userId}/preferences
+  // TODO: uncomment when backend is ready
+  // const res = await fetch(`${API_BASE_URL}/api/users/me/preferences`, {
+  //   method: 'PUT',
+  //   headers: await authHeaders(),
+  //   body: JSON.stringify(mapPreferencesPayload(payload)),
+  // });
+  // if (res.status === 401) throw new Error('UNAUTHORIZED');
+  // if (res.status === 400) throw new Error('VALIDATION_ERROR');
+  // if (!res.ok) throw new Error('Failed to save preferences');
+  // const data = await res.json();
+  // return mapPreferencesResponse(data);
+
   await new Promise((r) => setTimeout(r, 400));
-  mockPreferences = {
-    ...mockPreferences,
-    ...payload,
-    restTimes: {
-      ...mockPreferences.restTimes,
-      ...(payload.restTimes ?? {}),
+  const mapped = mapPreferencesPayload(payload);
+  mockState = {
+    ...mockState,
+    ...mapped,
+    defaultRestSeconds: {
+      ...mockState.defaultRestSeconds,
+      ...(mapped.defaultRestSeconds ?? {}),
     },
   };
-  return mockPreferences;
+  return mapPreferencesResponse(mockState);
 };
+
+// ─── Mappers ──────────────────────────────────────────────────────────────────
+
+// Backend → Frontend
+const mapPreferencesResponse = (data: any): UserPreferences => ({
+  weightUnit: data.preferredUnits === 'LBS' ? 'lbs' : 'kg',
+  themeMode:  data.darkMode ? 'dark' : 'light',
+  restTimes: {
+    strength:    data.defaultRestSeconds?.COMPOUND    ?? DEFAULT_PREFERENCES.restTimes.strength,
+    cardio:      data.defaultRestSeconds?.CARDIO      ?? DEFAULT_PREFERENCES.restTimes.cardio,
+    flexibility: data.defaultRestSeconds?.FLEXIBILITY ?? DEFAULT_PREFERENCES.restTimes.flexibility,
+    hiit:        data.defaultRestSeconds?.HIIT        ?? DEFAULT_PREFERENCES.restTimes.hiit,
+  },
+});
+
+// Frontend → Backend
+const mapPreferencesPayload = (payload: UpdatePreferencesPayload) => ({
+  ...(payload.weightUnit && {
+    preferredUnits: payload.weightUnit.toUpperCase(),
+  }),
+  ...(payload.themeMode && {
+    darkMode: payload.themeMode === 'dark',
+  }),
+  ...(payload.restTimes && {
+    defaultRestSeconds: {
+      ...(payload.restTimes.strength    !== undefined && { COMPOUND:    payload.restTimes.strength }),
+      ...(payload.restTimes.cardio      !== undefined && { CARDIO:      payload.restTimes.cardio }),
+      ...(payload.restTimes.flexibility !== undefined && { FLEXIBILITY: payload.restTimes.flexibility }),
+      ...(payload.restTimes.hiit        !== undefined && { HIIT:        payload.restTimes.hiit }),
+    },
+  }),
+});

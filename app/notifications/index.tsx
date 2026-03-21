@@ -35,12 +35,10 @@ export default function NotificationPreferencesScreen() {
 
   useEffect(() => {
     fetchPreferences();
-    // Once auth is ready: fetchPreferences(currentUser.id)
   }, []);
 
   const { enabled, reminderTime, activeDays } = preferences;
 
-  // ── Loading ──────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
       <SafeAreaView style={styles.safeArea}>
@@ -52,7 +50,6 @@ export default function NotificationPreferencesScreen() {
     );
   }
 
-  // ── UI ───────────────────────────────────────────────────────────────────────
   return (
     <SafeAreaView style={styles.safeArea}>
 
@@ -62,7 +59,6 @@ export default function NotificationPreferencesScreen() {
           <Ionicons name="chevron-back" size={22} color={COLORS.text} />
         </TouchableOpacity>
         <Text style={styles.navTitle}>Notifications</Text>
-        {/* Auto-save indicator — no Save button needed */}
         <View style={styles.navRight}>
           <SavingIndicator isSaving={isSaving} error={error} />
         </View>
@@ -73,7 +69,7 @@ export default function NotificationPreferencesScreen() {
         showsVerticalScrollIndicator={false}
       >
 
-        {/* ── Master toggle ──────────────────────────────────────────────────── */}
+        {/* Master toggle */}
         <View style={styles.masterCard}>
           <View style={styles.masterLeft}>
             <View style={[styles.masterIcon, enabled && styles.masterIconActive]}>
@@ -95,13 +91,12 @@ export default function NotificationPreferencesScreen() {
           <Switch
             value={enabled}
             onValueChange={() => toggleEnabled()}
-            // Once auth is ready: toggleEnabled(currentUser.id)
             trackColor={{ false: COLORS.border, true: COLORS.primary }}
             thumbColor={COLORS.background}
           />
         </View>
 
-        {/* ── Settings — disabled when master toggle is off ─────────────────── */}
+        {/* Settings — dimmed when disabled */}
         <View style={[styles.settingsBlock, !enabled && styles.settingsBlockDisabled]}>
 
           {/* Time picker */}
@@ -109,7 +104,6 @@ export default function NotificationPreferencesScreen() {
             <TimePicker
               value={reminderTime}
               onChange={(time: ReminderTime) => setReminderTime(time)}
-              // Once auth is ready: setReminderTime(time, currentUser.id)
               disabled={!enabled}
             />
           </View>
@@ -119,12 +113,10 @@ export default function NotificationPreferencesScreen() {
             <DayPicker
               activeDays={activeDays}
               onToggle={(day: DayOfWeek) => toggleDay(day)}
-              // Once auth is ready: toggleDay(day, currentUser.id)
               disabled={!enabled}
             />
           </View>
 
-          {/* Disabled overlay hint */}
           {!enabled && (
             <View style={styles.disabledHint}>
               <Ionicons name="notifications-off-outline" size={15} color={COLORS.textTertiary} />
@@ -135,7 +127,7 @@ export default function NotificationPreferencesScreen() {
           )}
         </View>
 
-        {/* ── Error banner ───────────────────────────────────────────────────── */}
+        {/* Error banner */}
         {error && (
           <View style={styles.errorBanner}>
             <Ionicons name="alert-circle" size={16} color={COLORS.error} />
@@ -146,7 +138,7 @@ export default function NotificationPreferencesScreen() {
           </View>
         )}
 
-        {/* ── Info note ──────────────────────────────────────────────────────── */}
+        {/* Info note */}
         <View style={styles.infoNote}>
           <Ionicons name="information-circle-outline" size={15} color={COLORS.info} />
           <Text style={styles.infoText}>
@@ -161,22 +153,14 @@ export default function NotificationPreferencesScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: COLORS.background,
-  },
+  safeArea: { flex: 1, backgroundColor: COLORS.background },
   centered: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
   },
-  loadingText: {
-    color: COLORS.textSecondary,
-    fontSize: 14,
-  },
-
-  // Nav
+  loadingText: { color: COLORS.textSecondary, fontSize: 14 },
   navbar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -186,28 +170,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: COLORS.border,
   },
-  backBtn: {
-    width: 40,
-  },
-  navTitle: {
-    color: COLORS.text,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  navRight: {
-    width: 70,
-    alignItems: 'flex-end',
-  },
-
-  // Content
+  backBtn: { width: 40 },
+  navTitle: { color: COLORS.text, fontSize: 16, fontWeight: '700' },
+  navRight: { width: 70, alignItems: 'flex-end' },
   content: {
     paddingHorizontal: 20,
     paddingTop: 24,
     paddingBottom: 48,
     gap: 16,
   },
-
-  // Master toggle card
   masterCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -239,27 +210,11 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryMuted,
     borderColor: COLORS.primary,
   },
-  masterText: {
-    flex: 1,
-    gap: 3,
-  },
-  masterLabel: {
-    color: COLORS.text,
-    fontSize: 16,
-    fontWeight: '600',
-  },
-  masterSub: {
-    color: COLORS.textSecondary,
-    fontSize: 12,
-  },
-
-  // Settings block
-  settingsBlock: {
-    gap: 16,
-  },
-  settingsBlockDisabled: {
-    opacity: 0.5,
-  },
+  masterText: { flex: 1, gap: 3 },
+  masterLabel: { color: COLORS.text, fontSize: 16, fontWeight: '600' },
+  masterSub: { color: COLORS.textSecondary, fontSize: 12 },
+  settingsBlock: { gap: 16 },
+  settingsBlockDisabled: { opacity: 0.5 },
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: 16,
@@ -278,8 +233,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     textAlign: 'center',
   },
-
-  // Error banner
   errorBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -290,13 +243,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.error,
     padding: 14,
   },
-  errorText: {
-    flex: 1,
-    color: COLORS.error,
-    fontSize: 13,
-  },
-
-  // Info note
+  errorText: { flex: 1, color: COLORS.error, fontSize: 13 },
   infoNote: {
     flexDirection: 'row',
     alignItems: 'flex-start',

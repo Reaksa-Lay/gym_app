@@ -73,7 +73,7 @@ export default function PreferencesScreen() {
   // ── Save ─────────────────────────────────────────────────────────────────────
   const handleSave = async () => {
     try {
-      await savePreferences('usr_001', {
+      await savePreferences({
         // TODO: replace 'usr_001' with real userId once auth is ready
         weightUnit: draft.weightUnit,
         themeMode:  draft.themeMode,

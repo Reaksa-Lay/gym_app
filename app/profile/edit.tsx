@@ -49,7 +49,7 @@ export default function EditProfileScreen() {
   const handleSave = async () => {
     if (weightError) return;
     try {
-      await updateProfile('usr_001', {
+      await updateProfile({
         // TODO: replace 'usr_001' with real userId once auth is ready
         ...(imageChanged  && { profilePicture: draftImage }),
         ...(weightChanged && { bodyweight: draftWeight, weightUnit: draftUnit }),

@@ -9,8 +9,8 @@ interface ProfileState {
   isLoading: boolean;
   isSaving: boolean;
   error: string | null;
-  fetchProfile: (userId?: string) => Promise<void>;
-  updateProfile: (userId: string, payload: UpdateProfilePayload) => Promise<void>;
+  fetchProfile: () => Promise<void>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<void>;
   clearError: () => void;
 }
 
@@ -22,10 +22,10 @@ export const useProfileStore = create<ProfileState>()(
       isSaving: false,
       error: null,
 
-      fetchProfile: async (userId = 'usr_001') => {
+      fetchProfile: async () => {
         set({ isLoading: true, error: null });
         try {
-          const profile = await getProfile(userId);
+          const profile = await getProfile();
           set({ profile, isLoading: false });
         } catch {
           set({
@@ -35,10 +35,10 @@ export const useProfileStore = create<ProfileState>()(
         }
       },
 
-      updateProfile: async (userId, payload) => {
+      updateProfile: async (payload) => {
         set({ isSaving: true, error: null });
         try {
-          const updated = await updateProfile(userId, payload);
+          const updated = await updateProfile(payload);
           set({ profile: updated, isSaving: false });
         } catch {
           set({

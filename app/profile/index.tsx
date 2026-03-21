@@ -59,7 +59,6 @@ export default function ProfileScreen() {
 
   useEffect(() => {
     fetchProfile();
-    // Once auth is ready: fetchProfile(currentUser.id)
   }, []);
 
   if (!profile && isLoading) {
@@ -97,9 +96,17 @@ export default function ProfileScreen() {
           />
         }
       >
-        {/* Header */}
+        {/* Header with back button + edit button */}
         <View style={styles.header}>
-          <Text style={styles.screenTitle}>Profile</Text>
+          <TouchableOpacity
+            style={styles.backBtn}
+            onPress={() => router.back()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="chevron-back" size={22} color={COLORS.text} />
+            <Text style={styles.backText}>Settings</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={styles.editBtn}
             onPress={() => router.push('/profile/edit')}
@@ -109,6 +116,8 @@ export default function ProfileScreen() {
             <Text style={styles.editBtnText}>Edit</Text>
           </TouchableOpacity>
         </View>
+
+        <Text style={styles.screenTitle}>Profile</Text>
 
         {/* Hero */}
         <View style={styles.heroCard}>
@@ -125,12 +134,24 @@ export default function ProfileScreen() {
 
         {/* Profile details */}
         <View style={styles.card}>
-          <InfoRow icon="person-outline" label="Full Name" value={profile?.name ?? '—'} />
-          <InfoRow icon="mail-outline" label="Email" value={profile?.email ?? '—'} />
+          <InfoRow
+            icon="person-outline"
+            label="Full Name"
+            value={profile?.name ?? '—'}
+          />
+          <InfoRow
+            icon="mail-outline"
+            label="Email"
+            value={profile?.email ?? '—'}
+          />
           <InfoRow
             icon="barbell-outline"
             label="Bodyweight"
-            value={profile?.bodyweight ? `${profile.bodyweight} ${profile.weightUnit}` : 'Not set'}
+            value={
+              profile?.bodyweight
+                ? `${profile.bodyweight} ${profile.weightUnit}`
+                : 'Not set'
+            }
             accent
           />
           <InfoRow
@@ -143,7 +164,9 @@ export default function ProfileScreen() {
               <Ionicons name="time-outline" size={16} color={COLORS.textSecondary} />
               <Text style={row.label}>Last Updated</Text>
             </View>
-            <Text style={row.value}>{profile ? formatDate(profile.updatedAt) : '—'}</Text>
+            <Text style={row.value}>
+              {profile ? formatDate(profile.updatedAt) : '—'}
+            </Text>
           </View>
         </View>
 
@@ -193,18 +216,37 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.background },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 24 },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    paddingHorizontal: 24,
+  },
   loadingText: { color: COLORS.textSecondary, fontSize: 14 },
   errorText: { color: COLORS.error, fontSize: 14, textAlign: 'center' },
-  content: { paddingHorizontal: 20, paddingBottom: 40 },
+  content: {
+    paddingHorizontal: 20,
+    paddingBottom: 40,
+  },
+
+  // Header
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingTop: 16,
-    marginBottom: 24,
+    paddingTop: 12,
+    marginBottom: 8,
   },
-  screenTitle: { color: COLORS.text, fontSize: 28, fontWeight: '800', letterSpacing: -0.5 },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 2,
+  },
+  backText: {
+    color: COLORS.text,
+    fontSize: 16,
+  },
   editBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -217,6 +259,16 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
   },
   editBtnText: { color: COLORS.primary, fontSize: 14, fontWeight: '600' },
+
+  screenTitle: {
+    color: COLORS.text,
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.5,
+    marginBottom: 24,
+  },
+
+  // Hero
   heroCard: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -231,6 +283,8 @@ const styles = StyleSheet.create({
   heroText: { flex: 1, gap: 4 },
   heroName: { color: COLORS.text, fontSize: 20, fontWeight: '700', letterSpacing: -0.3 },
   heroEmail: { color: COLORS.textSecondary, fontSize: 13 },
+
+  // Details card
   card: {
     backgroundColor: COLORS.surface,
     borderRadius: 16,

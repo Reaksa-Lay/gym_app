@@ -18,11 +18,10 @@ interface NotificationState {
   isLoading: boolean;
   isSaving: boolean;
   error: string | null;
-  fetchPreferences: (userId?: string) => Promise<void>;
-  // Auto-save helpers — each one saves immediately (FR-NOTIFY-002: changes saved immediately)
-  toggleEnabled: (userId?: string) => Promise<void>;
-  setReminderTime: (time: ReminderTime, userId?: string) => Promise<void>;
-  toggleDay: (day: DayOfWeek, userId?: string) => Promise<void>;
+  fetchPreferences: () => Promise<void>;
+  toggleEnabled: () => Promise<void>;
+  setReminderTime: (time: ReminderTime) => Promise<void>;
+  toggleDay: (day: DayOfWeek) => Promise<void>;
   clearError: () => void;
 }
 
@@ -34,45 +33,55 @@ export const useNotificationStore = create<NotificationState>()(
       isSaving: false,
       error: null,
 
-      fetchPreferences: async (userId = 'usr_001') => {
+      fetchPreferences: async () => {
         set({ isLoading: true, error: null });
         try {
-          const preferences = await getNotificationPreferences(userId);
+          const preferences = await getNotificationPreferences();
           set({ preferences, isLoading: false });
         } catch {
-          set({ error: 'Could not load notification settings.', isLoading: false });
+          set({
+            error: 'Could not load notification settings.',
+            isLoading: false,
+          });
         }
       },
 
-      // ── Auto-save: toggle master enable/disable ──────────────────────────
-      toggleEnabled: async (userId = 'usr_001') => {
+      // Auto-save: toggle master enable/disable
+      toggleEnabled: async () => {
         const current = get().preferences;
         const updated = { ...current, enabled: !current.enabled };
-        // Optimistic update
         set({ preferences: updated, isSaving: true, error: null });
         try {
-          const saved = await saveNotificationPreferences(userId, { enabled: updated.enabled });
+          const saved = await saveNotificationPreferences({ enabled: updated.enabled });
           set({ preferences: saved, isSaving: false });
         } catch {
-          set({ preferences: current, error: 'Could not save. Please try again.', isSaving: false });
+          set({
+            preferences: current,
+            error: 'Could not save. Please try again.',
+            isSaving: false,
+          });
         }
       },
 
-      // ── Auto-save: reminder time change ─────────────────────────────────
-      setReminderTime: async (time, userId = 'usr_001') => {
+      // Auto-save: reminder time change
+      setReminderTime: async (time) => {
         const current = get().preferences;
         const updated = { ...current, reminderTime: time };
         set({ preferences: updated, isSaving: true, error: null });
         try {
-          const saved = await saveNotificationPreferences(userId, { reminderTime: time });
+          const saved = await saveNotificationPreferences({ reminderTime: time });
           set({ preferences: saved, isSaving: false });
         } catch {
-          set({ preferences: current, error: 'Could not save. Please try again.', isSaving: false });
+          set({
+            preferences: current,
+            error: 'Could not save. Please try again.',
+            isSaving: false,
+          });
         }
       },
 
-      // ── Auto-save: day checkbox toggle ───────────────────────────────────
-      toggleDay: async (day, userId = 'usr_001') => {
+      // Auto-save: day checkbox toggle
+      toggleDay: async (day) => {
         const current = get().preferences;
         const alreadyOn = current.activeDays.includes(day);
         const activeDays = alreadyOn
@@ -81,10 +90,14 @@ export const useNotificationStore = create<NotificationState>()(
         const updated = { ...current, activeDays };
         set({ preferences: updated, isSaving: true, error: null });
         try {
-          const saved = await saveNotificationPreferences(userId, { activeDays });
+          const saved = await saveNotificationPreferences({ activeDays });
           set({ preferences: saved, isSaving: false });
         } catch {
-          set({ preferences: current, error: 'Could not save. Please try again.', isSaving: false });
+          set({
+            preferences: current,
+            error: 'Could not save. Please try again.',
+            isSaving: false,
+          });
         }
       },
 
