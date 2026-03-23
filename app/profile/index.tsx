@@ -204,7 +204,7 @@ export default function ProfileScreen() {
             <View style={styles.prefsBadge}>
               <Ionicons name="timer-outline" size={13} color={COLORS.textSecondary} />
               <Text style={styles.prefsBadgeText}>
-                {formatRestTime(preferences.restTimes.strength)} strength rest
+                {formatRestTime(preferences.restTimes.compound)} compound rest
               </Text>
             </View>
           </View>

@@ -1,6 +1,6 @@
 export type WeightUnit = 'kg' | 'lbs';
 export type ThemeMode = 'light' | 'dark';
-export type ExerciseCategory = 'strength' | 'cardio' | 'flexibility' | 'hiit';
+export type ExerciseCategory = 'compound' | 'cardio' | 'flexibility' | 'hiit';
 
 export interface UserProfile {
   id: string;

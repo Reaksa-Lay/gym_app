@@ -3,34 +3,23 @@ import { NotificationPreferences, DayOfWeek } from '../types/notification';
 
 // ─── COLORS ───────────────────────────────────────────────────────────────────
 export const COLORS = {
-  // Backgrounds
   background:      '#0F1415',
   surface:         '#151B1C',
   surfaceElevated: '#1C2426',
-
-  // Border
   border:          '#2A3335',
-
-  // Primary
   primary:         '#009B8E',
   primaryHover:    '#00B3A3',
   primaryMuted:    '#1F6F6A',
   primaryGradient: '#00C2B2',
-
-  // Text
   text:            '#E6F1F0',
   textSecondary:   '#A7B4B3',
   textTertiary:    '#6C7A79',
   textDisabled:    '#4A5554',
   textMuted:       '#4A5554',
-
-  // Status
   success:         '#2ECC71',
   warning:         '#F39C12',
   error:           '#E74C3C',
   info:            '#3498DB',
-
-  // Accent
   accentGlow:      '#37E6D4',
 };
 
@@ -47,7 +36,7 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   weightUnit: 'kg',
   themeMode:  'dark',
   restTimes: {
-    strength:    180,
+    compound:    180,
     cardio:       60,
     flexibility:  30,
     hiit:         45,
@@ -69,8 +58,12 @@ export const DAYS_OF_WEEK: { key: DayOfWeek; short: string; label: string }[] = 
 
 export const MINUTE_OPTIONS = [0, 15, 30, 45];
 
+// FR-NOTIFY-001: default 6:00 PM, every day
 export const DEFAULT_NOTIFICATION_PREFERENCES: NotificationPreferences = {
   enabled: false,
-  reminderTime: { hour: 8, minute: 0 },
-  activeDays: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+  reminderTime: { hour: 18, minute: 0 }, // 6:00 PM
+  activeDays: [
+    'monday', 'tuesday', 'wednesday',
+    'thursday', 'friday', 'saturday', 'sunday',
+  ],
 };

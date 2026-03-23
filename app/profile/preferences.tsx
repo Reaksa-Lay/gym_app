@@ -24,7 +24,7 @@ const EXERCISE_CATEGORIES: {
   label: string;
   icon: string;
 }[] = [
-  { key: 'strength',    label: 'Strength',    icon: 'barbell-outline'   },
+  { key: 'compound',    label: 'Compound',    icon: 'barbell-outline'   },
   { key: 'cardio',      label: 'Cardio',      icon: 'bicycle-outline'   },
   { key: 'flexibility', label: 'Flexibility', icon: 'body-outline'      },
   { key: 'hiit',        label: 'HIIT',        icon: 'flash-outline'     },

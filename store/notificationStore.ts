@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Notifications from 'expo-notifications';
 import {
   NotificationPreferences,
   UpdateNotificationPayload,
@@ -12,6 +13,46 @@ import {
   saveNotificationPreferences,
 } from '../services/notificationService';
 import { DEFAULT_NOTIFICATION_PREFERENCES } from '../constants';
+
+// ─── Local notification scheduler ─────────────────────────────────────────────
+const scheduleLocalReminders = async (
+  prefs: NotificationPreferences
+): Promise<void> => {
+  try {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+
+    if (!prefs.enabled || prefs.activeDays.length === 0) return;
+
+    const DAY_MAP: Record<DayOfWeek, number> = {
+      sunday:    1,
+      monday:    2,
+      tuesday:   3,
+      wednesday: 4,
+      thursday:  5,
+      friday:    6,
+      saturday:  7,
+    };
+
+    for (const day of prefs.activeDays) {
+      await Notifications.scheduleNotificationAsync({
+        content: {
+          title: "Time to train 💪",
+          body: "Your daily workout reminder. Let's go!",
+          sound: true,
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+          weekday: DAY_MAP[day],
+          hour: prefs.reminderTime.hour,
+          minute: prefs.reminderTime.minute,
+        },
+      });
+    }
+  } catch (err) {
+    console.log('Could not schedule local notifications:', err);
+  }
+};
+// ─────────────────────────────────────────────────────────────────────────────
 
 interface NotificationState {
   preferences: NotificationPreferences;
@@ -46,14 +87,16 @@ export const useNotificationStore = create<NotificationState>()(
         }
       },
 
-      // Auto-save: toggle master enable/disable
       toggleEnabled: async () => {
         const current = get().preferences;
         const updated = { ...current, enabled: !current.enabled };
         set({ preferences: updated, isSaving: true, error: null });
         try {
-          const saved = await saveNotificationPreferences({ enabled: updated.enabled });
+          const saved = await saveNotificationPreferences({
+            enabled: updated.enabled,
+          });
           set({ preferences: saved, isSaving: false });
+          await scheduleLocalReminders(saved);
         } catch {
           set({
             preferences: current,
@@ -63,7 +106,6 @@ export const useNotificationStore = create<NotificationState>()(
         }
       },
 
-      // Auto-save: reminder time change
       setReminderTime: async (time) => {
         const current = get().preferences;
         const updated = { ...current, reminderTime: time };
@@ -71,6 +113,7 @@ export const useNotificationStore = create<NotificationState>()(
         try {
           const saved = await saveNotificationPreferences({ reminderTime: time });
           set({ preferences: saved, isSaving: false });
+          await scheduleLocalReminders(saved);
         } catch {
           set({
             preferences: current,
@@ -80,7 +123,6 @@ export const useNotificationStore = create<NotificationState>()(
         }
       },
 
-      // Auto-save: day checkbox toggle
       toggleDay: async (day) => {
         const current = get().preferences;
         const alreadyOn = current.activeDays.includes(day);
@@ -92,6 +134,7 @@ export const useNotificationStore = create<NotificationState>()(
         try {
           const saved = await saveNotificationPreferences({ activeDays });
           set({ preferences: saved, isSaving: false });
+          await scheduleLocalReminders(saved);
         } catch {
           set({
             preferences: current,

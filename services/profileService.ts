@@ -25,12 +25,12 @@ const authHeaders = async () => {
 // ─── MOCK (remove when backend is ready) ─────────────────────────────────────
 let mockState: any = {
   id: 1,
-  name: 'Alex Rivera',
-  email: 'alex.rivera@example.com',
+  name: 'John Doe',
+  email: 'john@example.com',
   profilePicture: null,
-  bodyweightKg: 78.5,
+  bodyweightKg: 75.0,
   preferredUnits: 'KG',
-  createdAt: '2024-01-15T08:30:00Z',
+  createdAt: '2025-01-15T08:30:00Z',
   updatedAt: new Date().toISOString(),
 };
 // ─────────────────────────────────────────────────────────────────────────────

@@ -88,7 +88,7 @@ const mapPreferencesResponse = (data: any): UserPreferences => ({
   weightUnit: data.preferredUnits === 'LBS' ? 'lbs' : 'kg',
   themeMode:  data.darkMode ? 'dark' : 'light',
   restTimes: {
-    strength:    data.defaultRestSeconds?.COMPOUND    ?? DEFAULT_PREFERENCES.restTimes.strength,
+    compound:    data.defaultRestSeconds?.COMPOUND    ?? DEFAULT_PREFERENCES.restTimes.compound,
     cardio:      data.defaultRestSeconds?.CARDIO      ?? DEFAULT_PREFERENCES.restTimes.cardio,
     flexibility: data.defaultRestSeconds?.FLEXIBILITY ?? DEFAULT_PREFERENCES.restTimes.flexibility,
     hiit:        data.defaultRestSeconds?.HIIT        ?? DEFAULT_PREFERENCES.restTimes.hiit,
@@ -105,7 +105,7 @@ const mapPreferencesPayload = (payload: UpdatePreferencesPayload) => ({
   }),
   ...(payload.restTimes && {
     defaultRestSeconds: {
-      ...(payload.restTimes.strength    !== undefined && { COMPOUND:    payload.restTimes.strength }),
+      ...(payload.restTimes.compound    !== undefined && { COMPOUND:    payload.restTimes.compound }),
       ...(payload.restTimes.cardio      !== undefined && { CARDIO:      payload.restTimes.cardio }),
       ...(payload.restTimes.flexibility !== undefined && { FLEXIBILITY: payload.restTimes.flexibility }),
       ...(payload.restTimes.hiit        !== undefined && { HIIT:        payload.restTimes.hiit }),

@@ -8,8 +8,8 @@ export type DayOfWeek =
   | 'sunday';
 
 export interface ReminderTime {
-  hour: number;
-  minute: number;
+  hour: number;   // 0-23
+  minute: number; // 0, 15, 30, 45
 }
 
 export interface NotificationPreferences {
